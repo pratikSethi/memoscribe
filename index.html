@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<!--
+  MemoScribe — design_artifact.html
+  A single, self-contained visual overview of the project. No external libraries.
+  Purpose: understand the project fast (context, flow, decisions). Complements README, does not replace it.
+  This grows as the project grows — sections are added when features are actually built.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MemoScribe — Design Artifact</title>
+<style>
+  :root {
+    --ink: #1f2328;
+    --muted: #656d76;
+    --line: #d0d7de;
+    --bg: #ffffff;
+    --soft: #f6f8fa;
+    --accent: #0969da;
+    --accent-soft: #ddf4ff;
+    --future: #eaeef2;
+    --future-ink: #8c959f;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 48px 24px 96px; }
+  header.page { border-bottom: 1px solid var(--line); padding-bottom: 20px; margin-bottom: 32px; }
+  h1 { font-size: 28px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .tagline { color: var(--muted); font-size: 15px; margin: 0; }
+  .meta { color: var(--muted); font-size: 13px; margin-top: 10px; }
+  .meta code { background: var(--soft); padding: 1px 6px; border-radius: 5px; font-size: 12px; }
+
+  section { margin: 40px 0; }
+  h2 {
+    font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted); margin: 0 0 16px; font-weight: 600;
+  }
+  p { margin: 0 0 12px; }
+
+  .card {
+    border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 20px 22px; background: var(--bg);
+  }
+  .card + .card { margin-top: 12px; }
+
+  /* diagram blocks */
+  .diagram { width: 100%; height: auto; display: block; }
+  .node-label { font: 600 13px -apple-system, sans-serif; fill: var(--ink); }
+  .node-sub { font: 11px -apple-system, sans-serif; fill: var(--muted); }
+  .flow-text { font: 12px -apple-system, sans-serif; fill: var(--muted); }
+
+  /* decisions */
+  .decision { display: flex; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .decision:first-child { border-top: none; }
+  .decision .pick { flex: 0 0 150px; font-weight: 600; font-size: 14px; }
+  .decision .pick small { display: block; color: var(--muted); font-weight: 400; }
+  .decision .why { flex: 1; color: var(--muted); font-size: 14px; }
+
+  /* roadmap */
+  .road { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .step {
+    border: 1px solid var(--line); border-radius: 8px; padding: 12px;
+    font-size: 13px; text-align: center;
+  }
+  .step.now { border-color: var(--accent); background: var(--accent-soft); }
+  .step.later { background: var(--future); color: var(--future-ink); border-style: dashed; }
+  .step .n { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+  .step.now .n { color: var(--accent); }
+
+  .pill { display: inline-block; font-size: 11px; padding: 2px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 600; vertical-align: middle; margin-left: 8px; }
+
+  ul.lean { margin: 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
+  ul.lean li { margin: 4px 0; }
+
+  /* milestones checklist */
+  ul.milestones { list-style: none; margin: 0; padding: 0; }
+  ul.milestones li {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px;
+  }
+  ul.milestones li:first-child { border-top: none; }
+  .box {
+    flex: 0 0 20px; width: 20px; height: 20px; border-radius: 5px;
+    border: 1.5px solid var(--line); display: inline-flex; align-items: center;
+    justify-content: center; font-size: 13px; font-weight: 700; margin-top: 1px;
+  }
+  .box.done { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .box.next { border-color: var(--accent); border-style: dashed; color: var(--accent); }
+  .box.todo { color: transparent; }
+  .m-body { flex: 1; }
+  .m-body .t { font-weight: 600; color: var(--ink); }
+  .m-body.muted .t { color: var(--future-ink); font-weight: 600; }
+  .m-body .d { color: var(--muted); font-size: 13px; }
+  .m-tag { font-size: 11px; padding: 1px 8px; border-radius: 999px; font-weight: 600; margin-left: 6px; vertical-align: middle; }
+  .m-tag.next { background: var(--accent-soft); color: var(--accent); }
+  code.inline { background: var(--soft); padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+  footer.page { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>MemoScribe</h1>
+    <p class="tagline">Turn an iPhone voice memo into a plain-text transcript — locally, on-device.</p>
+    <p class="meta">Local-first · Python + <code>uv</code> · Apple M4 Pro (Metal) · Stage: <strong>MVP — audio&nbsp;→&nbsp;text</strong></p>
+  </header>
+
+  <!-- ============ MILESTONES ============ -->
+  <section>
+    <h2>Milestones</h2>
+    <div class="card">
+      <ul class="milestones">
+        <li>
+          <span class="box done">&#10003;</span>
+          <span class="m-body"><span class="t">Project scaffolding</span>
+          <span class="d">uv project, Python 3.12, mlx-whisper + Metal GPU verified, ffmpeg installed.</span></span>
+        </li>
+        <li>
+          <span class="box done">&#10003;</span>
+          <span class="m-body"><span class="t">Simple file transcription</span>
+          <span class="d">One voice memo (.m4a) transcribed to text via Whisper, locally on the GPU.</span></span>
+        </li>
+        <li>
+          <span class="box done">&#10003;</span>
+          <span class="m-body"><span class="t">Saving transcript to a file</span>
+          <span class="d">Written to <code class="inline">transcripts/&lt;name&gt;.txt</code> behind a single swappable seam.</span></span>
+        </li>
+        <li>
+          <span class="box done">&#10003;</span>
+          <span class="m-body"><span class="t">Testing &amp; eval (no-regression)</span>
+          <span class="d">One end-to-end pytest checking WER ≤ 10% vs a human-verified reference. Doubles as the eval seed.</span></span>
+        </li>
+        <li>
+          <span class="box next">&rarr;</span>
+          <span class="m-body"><span class="t">Make it a real tool — CLI argument<span class="m-tag next">next</span></span>
+          <span class="d">Accept any file path instead of the hardcoded one; add a friendly-error negative test for bad input.</span></span>
+        </li>
+        <li>
+          <span class="box todo">&#9633;</span>
+          <span class="m-body muted"><span class="t">Speaker diarization — "who spoke what?"</span>
+          <span class="d">Open questions: how to label/disambiguate speakers, and how to store metadata about who the speakers are (see below).</span></span>
+        </li>
+        <li>
+          <span class="box todo">&#9633;</span>
+          <span class="m-body muted"><span class="t">RAG / style model · maybe iOS app</span>
+          <span class="d">Long-term: use transcripts for retrieval or to learn the user's conversational style.</span></span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ OVERVIEW ============ -->
+  <section>
+    <h2>What it does</h2>
+    <div class="card">
+      <p style="margin:0;">You record a conversation in the iPhone <strong>Voice Memos</strong> app. MemoScribe takes that
+      audio file and produces a <strong>text transcript</strong> — running entirely on your own machine, no cloud.
+      The current goal is a single thing done correctly: <strong>one audio file in, one accurate <code class="inline">.txt</code> out.</strong></p>
+    </div>
+  </section>
+
+  <!-- ============ CONTEXT / DATA FLOW ============ -->
+  <section>
+    <h2>The flow (MVP)</h2>
+    <div class="card">
+      <svg class="diagram" viewBox="0 0 820 170" role="img" aria-label="Flow from iPhone voice memo to text transcript">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#656d76"/>
+          </marker>
+        </defs>
+
+        <!-- Box 1: iPhone -->
+        <rect x="10" y="45" width="150" height="80" rx="10" fill="#f6f8fa" stroke="#d0d7de"/>
+        <text x="85" y="80" text-anchor="middle" class="node-label">iPhone</text>
+        <text x="85" y="99" text-anchor="middle" class="node-sub">Voice Memos app</text>
+
+        <!-- arrow 1 -->
+        <line x1="165" y1="85" x2="225" y2="85" stroke="#656d76" stroke-width="1.5" marker-end="url(#arrow)"/>
+        <text x="195" y="76" text-anchor="middle" class="flow-text">AirDrop /</text>
+        <text x="195" y="135" text-anchor="middle" class="flow-text">iCloud</text>
+
+        <!-- Box 2: .m4a file -->
+        <rect x="230" y="45" width="150" height="80" rx="10" fill="#fff" stroke="#d0d7de"/>
+        <text x="305" y="80" text-anchor="middle" class="node-label">audio file</text>
+        <text x="305" y="99" text-anchor="middle" class="node-sub">.m4a on Mac</text>
+
+        <!-- arrow 2 -->
+        <line x1="385" y1="85" x2="445" y2="85" stroke="#656d76" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+        <!-- Box 3: MemoScribe (the part we build) -->
+        <rect x="450" y="38" width="160" height="94" rx="10" fill="#ddf4ff" stroke="#0969da"/>
+        <text x="530" y="74" text-anchor="middle" class="node-label" style="fill:#0969da;">MemoScribe</text>
+        <text x="530" y="93" text-anchor="middle" class="node-sub">Whisper (local)</text>
+        <text x="530" y="108" text-anchor="middle" class="node-sub">on Apple Metal</text>
+
+        <!-- arrow 3 -->
+        <line x1="615" y1="85" x2="675" y2="85" stroke="#656d76" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+        <!-- Box 4: transcript -->
+        <rect x="680" y="45" width="130" height="80" rx="10" fill="#fff" stroke="#d0d7de"/>
+        <text x="745" y="80" text-anchor="middle" class="node-label">transcript</text>
+        <text x="745" y="99" text-anchor="middle" class="node-sub">transcripts/*.txt</text>
+      </svg>
+      <p style="margin:14px 0 0; color:var(--muted); font-size:13px;">
+        Everything from the blue box rightward runs on your Mac. Nothing leaves the device.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ KEY DECISIONS ============ -->
+  <section>
+    <h2>Key decisions</h2>
+    <div class="card">
+      <div class="decision">
+        <div class="pick">Local-first<small>no cloud APIs</small></div>
+        <div class="why">Privacy of personal conversations, zero cost, and a better learning exercise. The M4 Pro (48&nbsp;GB) is more than capable of running Whisper and, later, mid-size LLMs.</div>
+      </div>
+      <div class="decision">
+        <div class="pick">Whisper<small>transcription engine</small></div>
+        <div class="why">The de-facto open-source speech-to-text model. On Apple Silicon, an MLX-backed build uses the GPU (Metal) natively — fastest path on this hardware.</div>
+      </div>
+      <div class="decision">
+        <div class="pick">Python + uv<small>language &amp; tooling</small></div>
+        <div class="why">Best ecosystem for ML/audio. <code class="inline">uv</code> gives reproducible, fast dependency management. A potential iOS app is a separate, later concern.</div>
+      </div>
+      <div class="decision">
+        <div class="pick">One step at a time<small>build philosophy</small></div>
+        <div class="why">Each change does one specific, understood thing. Correctness of the basic conversion comes before any added capability.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ROADMAP ============ -->
+  <section>
+    <h2>Roadmap</h2>
+    <div class="road">
+      <div class="step now">
+        <span class="n">Now</span>
+        Audio&nbsp;→&nbsp;text<br>correct transcription
+      </div>
+      <div class="step later">
+        <span class="n">Later</span>
+        Speaker diarization<br><em>who said what</em>
+      </div>
+      <div class="step now">
+        <span class="n">Started</span>
+        Evaluation<br>WER regression test
+      </div>
+      <div class="step later">
+        <span class="n">Someday</span>
+        RAG / style model<br>+ maybe iOS
+      </div>
+    </div>
+    <p style="margin-top:14px; color:var(--muted); font-size:13px;">
+      Dashed = not built yet. Detail gets added to this page only when each phase is actually started.
+    </p>
+  </section>
+
+  <!-- ============ UNDER THE HOOD ============ -->
+  <section>
+    <h2>Under the hood <span class="pill">MVP working</span></h2>
+    <div class="card">
+      <ul class="lean">
+        <li><strong>Model:</strong> OpenAI <strong>Whisper</strong> (<code class="inline">small</code>) — speech-to-text neural net.</li>
+        <li><strong>Runtime:</strong> <code class="inline">mlx-whisper</code> — runs Whisper on Apple <strong>MLX / Metal</strong> (the GPU).</li>
+        <li><strong>Where the model comes from:</strong> downloaded once from <strong>Hugging Face</strong>, repo <code class="inline">mlx-community/whisper-small-mlx</code> (MLX-converted weights).</li>
+        <li><strong>Model cache:</strong> stored under <code class="inline">~/.cache/huggingface/</code> — re-used on every later run, no re-download.</li>
+        <li><strong>Audio decode:</strong> <code class="inline">ffmpeg</code> turns the <code class="inline">.m4a</code> into raw 16&nbsp;kHz samples Whisper expects. <em>(Only system dependency — reversible; the one swap point if we go zero-system-dependency.)</em></li>
+        <li><strong>Entry point:</strong> <code class="inline">transcribe.py</code> — currently one hardcoded file in, transcript saved out.</li>
+        <li><strong>Output:</strong> transcript written to <code class="inline">transcripts/&lt;name&gt;.txt</code>. A single <code class="inline">save_transcript()</code> seam owns <em>where</em> files go — repoint it later (other folder, S3) without touching transcription.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ TESTING / EVAL ============ -->
+  <section>
+    <h2>Testing &amp; eval <span class="pill">1 test passing</span></h2>
+    <div class="card">
+      <svg class="diagram" viewBox="0 0 820 150" role="img" aria-label="How the WER regression test works">
+        <defs>
+          <marker id="arrow2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#656d76"/>
+          </marker>
+        </defs>
+
+        <!-- fixture audio -->
+        <rect x="10" y="20" width="150" height="55" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+        <text x="85" y="43" text-anchor="middle" class="node-label">fixture .m4a</text>
+        <text x="85" y="61" text-anchor="middle" class="node-sub">known audio</text>
+
+        <!-- pipeline -->
+        <line x1="165" y1="47" x2="220" y2="47" stroke="#656d76" stroke-width="1.5" marker-end="url(#arrow2)"/>
+        <rect x="225" y="20" width="150" height="55" rx="8" fill="#ddf4ff" stroke="#0969da"/>
+        <text x="300" y="43" text-anchor="middle" class="node-label" style="fill:#0969da;">transcribe_audio()</text>
+        <text x="300" y="61" text-anchor="middle" class="node-sub">real pipeline</text>
+
+        <!-- result down into compare -->
+        <line x1="300" y1="75" x2="300" y2="100" stroke="#656d76" stroke-width="1.5" marker-end="url(#arrow2)"/>
+
+        <!-- reference -->
+        <rect x="430" y="20" width="170" height="55" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+        <text x="515" y="43" text-anchor="middle" class="node-label">reference .txt</text>
+        <text x="515" y="61" text-anchor="middle" class="node-sub">human-verified</text>
+        <line x1="515" y1="75" x2="515" y2="100" stroke="#656d76" stroke-width="1.5" marker-end="url(#arrow2)"/>
+
+        <!-- compare box -->
+        <rect x="225" y="100" width="375" height="40" rx="8" fill="#fff" stroke="#0969da"/>
+        <text x="412" y="125" text-anchor="middle" class="node-label">WER ≤ 10%?  (words only — punctuation/case ignored)</text>
+
+        <!-- verdict -->
+        <line x1="600" y1="120" x2="660" y2="120" stroke="#656d76" stroke-width="1.5" marker-end="url(#arrow2)"/>
+        <rect x="665" y="100" width="145" height="40" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+        <text x="737" y="125" text-anchor="middle" class="node-label">pass / fail</text>
+      </svg>
+      <ul class="lean" style="margin-top:14px;">
+        <li><strong>Runner:</strong> <code class="inline">pytest</code> (dev dependency). Run with <code class="inline">uv run pytest</code>.</li>
+        <li><strong>Metric:</strong> <strong>Word Error Rate</strong> via <code class="inline">jiwer</code>, normalized to ignore punctuation &amp; casing — only word correctness counts.</li>
+        <li><strong>Why a threshold, not exact match:</strong> tolerates harmless wording drift when we swap models, yet still catches a broken pipeline or a much worse model. This same test is the seed of the eval suite.</li>
+        <li><strong>Current result:</strong> the <code class="inline">small</code> model scores <strong>0% WER</strong> on the clean fixture. (Easy audio — the real signal from WER comes on harder clips later.)</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ OPEN QUESTIONS ============ -->
+  <section>
+    <h2>Open questions</h2>
+    <div class="card">
+      <ul class="lean">
+        <li>Cleanest way to get memos from iPhone&nbsp;→&nbsp;Mac (AirDrop vs. iCloud-synced Voice Memos library).</li>
+        <li>How to disambiguate speakers (diarization) — likely <code class="inline">pyannote.audio</code>, deferred.</li>
+        <li>How to write evals for transcription quality — approach still to be decided.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="page">
+    Living document · grows surgically alongside the code · complements README, doesn't replace it.
+  </footer>
+
+</div>
+</body>
+</html>

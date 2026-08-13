@@ -1,0 +1,19 @@
+[project]
+name = "memoscribe"
+version = "0.1.0"
+description = "Local-first transcription of iPhone voice memos to text, using Whisper on Apple Silicon."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "mlx-whisper>=0.4.3",
+]
+
+[dependency-groups]
+dev = [
+    "jiwer>=4.0.0",
+    "pytest>=9.0.3",
+]
+
+[tool.pytest.ini_options]
+# Add the project root to the import path so tests can `import transcribe`.
+pythonpath = ["."]

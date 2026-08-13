@@ -1,0 +1,1 @@
+This is a synthetic test recording for MemoScribe. It transcribes voice memos into text, running locally on your machine.
